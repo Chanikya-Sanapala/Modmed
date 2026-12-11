@@ -60,7 +60,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   const hasEnv = fs.existsSync(path.join(ROOT, ".env"));
-  console.log(`Team EGO running at http://localhost:${PORT}`);
+  console.log(`Modmed running at http://localhost:${PORT}`);
   if (!hasEnv) {
     console.log("Note: .env not found yet — copy .env.example to .env and add your credentials.");
   }

@@ -1,8 +1,8 @@
 {
-  "name": "teamego-utilization",
+  "name": "modmed-utilization",
   "version": "1.0.0",
   "private": true,
-  "description": "Team EGO Utilization Tracker frontend and matching backend API",
+  "description": "Modmed Utilization Tracker frontend and matching backend API",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"

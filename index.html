@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Team EGO — Utilization Tracker</title>
+<title>Modmed — Utilization Tracker</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0F172A;color:#E2E8F0;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
@@ -249,7 +249,7 @@ input,select,textarea,button{font-family:inherit;outline:none;}
 
 <div id="login-screen" style="display:none;">
   <div class="login-box">
-    <div class="login-brand">Team EGO</div>
+    <div class="login-brand">Modmed</div>
     <div class="login-title">Utilization Tracker</div>
     <div class="login-sub">Sign in to access your workspace</div>
     <div style="background:#F59E0B11;border:1px solid #F59E0B33;border-radius:8px;padding:10px 12px;margin-bottom:4px;font-size:10px;color:#F59E0B;line-height:1.6;">
@@ -266,7 +266,7 @@ input,select,textarea,button{font-family:inherit;outline:none;}
 
 <div id="loading-screen">
   <div class="spinner"></div>
-  <div>Loading Team EGO...</div>
+  <div>Loading Modmed...</div>
 </div>
 
 <!-- Session timeout warning -->
@@ -279,7 +279,7 @@ input,select,textarea,button{font-family:inherit;outline:none;}
   <div class="layout">
     <div class="sidebar">
       <div class="sb-head">
-        <div class="sb-brand">Team EGO</div>
+        <div class="sb-brand">Modmed</div>
         <div class="sb-title">Utilization Tracker</div>
         <div class="sb-meta"><span class="live-dot"></span> Live · Real-time sync</div>
       </div>
@@ -794,8 +794,8 @@ input,select,textarea,button{font-family:inherit;outline:none;}
 <div class="toast" id="toast"></div>
 
 <script>
-let SB_URL = "https://hjmbsakopcnbnqppvzdo.supabase.co";
-let SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqbWJzYWtvcGNuYm5xcHB2emRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4Mjg5MTMsImV4cCI6MjA4OTQwNDkxM30.ZKYB5gMu9zqo4tXz4iPdjmJADhoqVvBt2uG8JAcOCmI";
+let SB_URL = "https://unoelgtbackjbqyvebqp.supabase.co";
+let SB_KEY = "sb_publishable_Ih5uWqHFwjlAkm2jdT_KHQ_PwyEX-hE";
 
 const TASKS = [
   { id:"mcs",      label:"MCS Bucket Review",        color:"#3B82F6", icon:"📋", mode:"count", target:30 },
@@ -808,7 +808,7 @@ const TASKS = [
 ];
 
 const QUOTES = {
-  excellent: ["🔥 Absolute beast mode! You are carrying the team today!","⚡ Unstoppable! This is what elite performance looks like!","🏆 Not just hitting targets — destroying them!","🚀 100%+ and still going? You are in a league of your own!","🌟 Outstanding work! Team EGO is lucky to have you!"],
+  excellent: ["🔥 Absolute beast mode! You are carrying the team today!","⚡ Unstoppable! This is what elite performance looks like!","🏆 Not just hitting targets — destroying them!","🚀 100%+ and still going? You are in a league of your own!","🌟 Outstanding work! Modmed is lucky to have you!"],
   good:      ["💚 Solid work! Right on track — keep pushing!","📈 Building momentum, do not stop now!","✅ Consistent and reliable. That is a winner's mindset!","🎯 Almost there! One final push to hit your target!"],
   low:       ["💙 Every expert was once a beginner. Today is your comeback!","⏰ The day is not over yet — your best could be next!","🌱 Small steps still move forward. Keep going!","💡 Slow start? No problem. Finish strong and own the day!","🔄 Reset. Refocus. You have got what it takes!"],
   zero:      ["👋 Ready to make today count? Log your first entry!","🌅 Fresh day, fresh start — let us get to work!","💫 Your utilization story starts with the first entry!"]
@@ -1371,7 +1371,7 @@ function blankCAPAForm() {
 function resetCAPAForm() { capaEditId = ""; capaForm = blankCAPAForm(); }
 
 // localStorage-based persistence for CAPA
-function getCAPAKey() { return "teamego_capa_v1"; }
+function getCAPAKey() { return "modmed_capa_v1"; }
 function loadCAPALocal() {
   try { return JSON.parse(localStorage.getItem(getCAPAKey()) || "[]"); } catch(e) { return []; }
 }
@@ -1540,7 +1540,7 @@ function downloadCAPAExcel() {
   XL.utils.book_append_sheet(wb, ws, "Denial RCA & CAPA");
   const from = capaFilter.from || todayStr();
   const to   = capaFilter.to   || todayStr();
-  XL.writeFile(wb, "TeamEGO_CAPA_"+from+"_to_"+to+".xlsx");
+  XL.writeFile(wb, "Modmed_CAPA_"+from+"_to_"+to+".xlsx");
   notify("✅ CAPA Excel downloaded");
 }
 
@@ -3100,7 +3100,7 @@ async function deleteMetricsRecord(id) {
   try {
     await fetch(SB_URL+"/rest/v1/kpi_metrics?id=eq."+id, {
       method:"DELETE",
-      headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY}
+      headers: sbHeaders()
     });
     metricsRecords = await sbGet("kpi_metrics","order=week_ending.desc");
     renderMain();
@@ -3400,9 +3400,14 @@ function getFilteredAgendas() {
 }
 
 // ── REST API ───────────────────────────────────────
+function sbHeaders(extra) {
+  const h = { "apikey": SB_KEY };
+  if (SB_KEY && SB_KEY.startsWith("eyJ")) h["Authorization"] = "Bearer " + SB_KEY;
+  return extra ? Object.assign(h, extra) : h;
+}
 async function sbGet(table, params) {
   const r = await fetch(SB_URL+"/rest/v1/"+table+"?"+(params||""), {
-    headers:{ "apikey":SB_KEY, "Authorization":"Bearer "+SB_KEY }
+    headers: sbHeaders()
   });
   if(!r.ok){ const e=await r.json(); throw new Error(e.message||r.statusText); }
   return r.json();
@@ -3410,7 +3415,7 @@ async function sbGet(table, params) {
 async function sbPost(table, body) {
   const r = await fetch(SB_URL+"/rest/v1/"+table, {
     method:"POST",
-    headers:{ "apikey":SB_KEY, "Authorization":"Bearer "+SB_KEY, "Content-Type":"application/json", "Prefer":"return=representation" },
+    headers: sbHeaders({ "Content-Type":"application/json", "Prefer":"return=representation" }),
     body: JSON.stringify(body)
   });
   if(!r.ok){ const e=await r.json(); throw new Error(e.message||r.statusText); }
@@ -3419,14 +3424,14 @@ async function sbPost(table, body) {
 async function sbDelete(table, filter) {
   const r = await fetch(SB_URL+"/rest/v1/"+table+"?"+filter, {
     method:"DELETE",
-    headers:{ "apikey":SB_KEY, "Authorization":"Bearer "+SB_KEY }
+    headers: sbHeaders()
   });
   if(!r.ok){ const e=await r.json(); throw new Error(e.message||r.statusText); }
 }
 async function sbPatch(table, filter, body) {
   const r = await fetch(SB_URL+"/rest/v1/"+table+"?"+filter, {
     method:"PATCH",
-    headers:{ "apikey":SB_KEY, "Authorization":"Bearer "+SB_KEY, "Content-Type":"application/json", "Prefer":"return=representation" },
+    headers: sbHeaders({ "Content-Type":"application/json", "Prefer":"return=representation" }),
     body: JSON.stringify(body)
   });
   if(!r.ok){ const e=await r.json(); throw new Error(e.message||r.statusText); }
@@ -3882,7 +3887,7 @@ function buildDashboard() {
     out += '<div class="card" style="margin-bottom:12px;border-color:#8B5CF633;">'
       +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">'
         +'<div>'
-          +'<div style="font-size:13px;font-weight:800;color:#F8FAFC;">Team EGO</div>'
+          +'<div style="font-size:13px;font-weight:800;color:#F8FAFC;">Modmed</div>'
           +'<div style="font-size:10px;color:#475569;margin-top:2px;">'+rangeLabel+' &middot; '+activeCount+' of '+employees.length+' member'+(employees.length!==1?"s":"")+" active</div>"
         +'</div>'
         +'<div style="text-align:right;">'
@@ -4820,7 +4825,7 @@ async function runAgendaWordDownload() {
     const url = URL.createObjectURL(blob);
     const aEl = document.createElement("a");
     aEl.href = url;
-    aEl.download = "TeamEGO_CA_Agenda_" + label + ".docx";
+    aEl.download = "Modmed_CA_Agenda_" + label + ".docx";
     document.body.appendChild(aEl);
     aEl.click();
     document.body.removeChild(aEl);
@@ -7770,7 +7775,7 @@ function quickCSVRange(range) {
       ]);
 
     const csv = [
-      "Team EGO — Appeal Tracker Report ("+label+")",
+      "Modmed — Appeal Tracker Report ("+label+")",
       "",
       "=== SUMMARY ===",
       "Total Appeals,"+total,
@@ -7785,7 +7790,7 @@ function quickCSVRange(range) {
       [hdr,...rows].map(r=>r.map(csvSafe).join(",")).join(NL)
     ].join(NL);
 
-    download(csv, "TeamEGO_Appeals_"+label+".csv");
+    download(csv, "Modmed_Appeals_"+label+".csv");
     return notify("Appeal report downloaded");
   }
 
@@ -7886,7 +7891,7 @@ function runDownload() {
         formatMMDDYYYY(g.meeting_date)]);
 
     const csv = [
-      "Team EGO - GMED Practices Agenda ("+label+")",
+      "Modmed - GMED Practices Agenda ("+label+")",
       "",
       "=== SUMMARY ===",
       "Agenda Items,"+total,
@@ -7911,7 +7916,7 @@ function runDownload() {
       [detailHdr,...detailRows].map(r=>r.map(csvSafe).join(",")).join(NL)
     ].join(NL);
 
-    download(csv, "TeamEGO_GMED_Agenda_"+label+".csv");
+    download(csv, "Modmed_GMED_Agenda_"+label+".csv");
     return notify("GMED agenda report downloaded");
   }
 
@@ -7938,7 +7943,7 @@ function runDownload() {
       .map(a => [formatMMDDYYYY(a.meeting_date), a.employee, a.ca_name, a.practice_name||"", a.agenda_title, a.agenda_points||"", a.action_items||"", a.meeting_status]);
 
     const csv = [
-      "Team EGO - CA Agenda Calendar ("+label+")",
+      "Modmed - CA Agenda Calendar ("+label+")",
       "",
       "=== CALENDAR VIEW ===",
       [["Date","Meetings and Agendas"],...calendarRows].map(r=>r.map(csvSafe).join(",")).join(NL),
@@ -7947,7 +7952,7 @@ function runDownload() {
       [detailHdr,...detailRows].map(r=>r.map(csvSafe).join(",")).join(NL)
     ].join(NL);
 
-    download(csv, "TeamEGO_CA_Agenda_"+label+".csv");
+    download(csv, "Modmed_CA_Agenda_"+label+".csv");
     return notify("CA agenda report downloaded");
   }
 
@@ -7989,7 +7994,7 @@ function runDownload() {
     ]);
 
     const csv = [
-      "Team EGO - Audit Tracker Report ("+label+")",
+      "Modmed - Audit Tracker Report ("+label+")",
       "",
       "=== SUMMARY ===",
       "Total Audit Logs,"+summary.totalAudits,
@@ -8006,7 +8011,7 @@ function runDownload() {
       [detailHdr,...detailRows].map(r=>r.map(csvSafe).join(",")).join(NL)
     ].join(NL);
 
-    download(csv, "TeamEGO_AuditTracker_"+label+".csv");
+    download(csv, "Modmed_AuditTracker_"+label+".csv");
     return notify("Audit tracker report downloaded");
   }
 
@@ -8048,7 +8053,7 @@ function runDownload() {
     ]);
 
     const csv = [
-      "Team EGO — Downtime Report ("+label+")",
+      "Modmed — Downtime Report ("+label+")",
       "",
       "=== DAILY SUMMARY (hours per employee) ===",
       [sumHdr,...sumRows].map(r=>r.join(",")).join(NL),
@@ -8057,7 +8062,7 @@ function runDownload() {
       [detHdr,...detRows].map(r=>r.join(",")).join(NL)
     ].join(NL);
 
-    download(csv, "TeamEGO_Downtime_"+label+".csv");
+    download(csv, "Modmed_Downtime_"+label+".csv");
     return notify("Downtime report downloaded");
   }
 
@@ -8113,7 +8118,7 @@ function runDownload() {
       });
 
     const csv = [
-      "Team EGO — Analysis Data Report ("+label+")",
+      "Modmed — Analysis Data Report ("+label+")",
       "Includes: Payer Based Analysis, Jira Requests, Research, Others",
       "",
       "=== SUMMARY (per employee per date) ===",
@@ -8123,7 +8128,7 @@ function runDownload() {
       [detHdr,...detRows].map(r=>r.join(",")).join(NL)
     ].join(NL);
 
-    download(csv, "TeamEGO_Analysis_"+label+".csv");
+    download(csv, "Modmed_Analysis_"+label+".csv");
     return notify("Analysis report downloaded");
   }
 
@@ -8164,12 +8169,12 @@ function runDownload() {
   });
 
   const csv = [
-    "Team EGO — Utilization Report ("+label+")",
+    "Modmed — Utilization Report ("+label+")",
     "",
     [hdr,...rows].map(r=>r.join(",")).join(NL)
   ].join(NL);
 
-  download(csv, "TeamEGO_Utilization_"+label+".csv");
+  download(csv, "Modmed_Utilization_"+label+".csv");
   notify("Report downloaded");
 }
 
@@ -8677,7 +8682,7 @@ async function saveIssue() {
     if(editId) {
       await fetch(SB_URL+"/rest/v1/issues?id=eq."+editId, {
         method:"PATCH",
-        headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=representation"},
+        headers: sbHeaders({"Content-Type":"application/json","Prefer":"return=representation"}),
         body: JSON.stringify(row)
       });
       notify("Issue updated ✓");
@@ -8803,7 +8808,7 @@ async function toggleIssueStatus(id) {
   try {
     await fetch(SB_URL+"/rest/v1/issues?id=eq."+id, {
       method:"PATCH",
-      headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
+      headers: sbHeaders({"Content-Type":"application/json"}),
       body: JSON.stringify({ status:"In Progress", resolved_at:null, updated_at:new Date().toISOString() })
     });
     await loadAll();
@@ -8902,14 +8907,14 @@ function runIssueDownload() {
   ].join(NL);
 
   const csv = [
-    "Team EGO — Issue Tracker Report ("+label+")",
+    "Modmed — Issue Tracker Report ("+label+")",
     "",
     sumSection,
     "=== ISSUE DETAILS ===",
     [hdr,...rows].map(r=>r.join(",")).join(NL)
   ].join(NL);
 
-  download(csv, "TeamEGO_Issues_"+label+".csv");
+  download(csv, "Modmed_Issues_"+label+".csv");
   notify("Issue report downloaded");
 }
 
@@ -9406,14 +9411,14 @@ function buildEmailShell(title, icon, dateLabel, summaryHTML, tableHTML, footerN
 <body style="margin:0;padding:0;background:#F1F5F9;font-family:Segoe UI,Arial,sans-serif;">
 <div style="max-width:720px;margin:24px auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
   <div style="background:linear-gradient(135deg,#1E3A5F 0%,#1E293B 100%);padding:24px 32px;">
-    <div style="font-size:11px;letter-spacing:2px;color:#94A3B8;text-transform:uppercase;margin-bottom:6px;">Team EGO</div>
+    <div style="font-size:11px;letter-spacing:2px;color:#94A3B8;text-transform:uppercase;margin-bottom:6px;">Modmed</div>
     <div style="font-size:20px;font-weight:800;color:#F8FAFC;margin-bottom:4px;">${icon} ${title}</div>
     <div style="font-size:12px;color:#94A3B8;">${dateLabel}</div>
   </div>
   ${summaryHTML}
   <div style="padding:20px 32px;">${tableHTML}</div>
   <div style="padding:14px 32px;background:#F8FAFC;border-top:1px solid #E2E8F0;">
-    <div style="font-size:10px;color:#94A3B8;">Generated by Team EGO Utilization Tracker &nbsp;·&nbsp; ${dateLabel}${footerNote ? " &nbsp;·&nbsp; " + footerNote : ""}</div>
+    <div style="font-size:10px;color:#94A3B8;">Generated by Modmed Utilization Tracker &nbsp;·&nbsp; ${dateLabel}${footerNote ? " &nbsp;·&nbsp; " + footerNote : ""}</div>
   </div>
 </div></body></html>`;
 }
@@ -9476,7 +9481,7 @@ function generateIssueEmail(from, to) {
   const html = buildEmailShell("Issue Tracker Report", "🎯", dateLabel, summaryHTML, tableHTML, total + " issue" + (total!==1?"s":""));
 
   const plain = `${"─".repeat(56)}
-TEAM EGO — ISSUE TRACKER REPORT
+MODMED — ISSUE TRACKER REPORT
 ${dateLabel}
 ${"─".repeat(56)}
 Total: ${total}  |  In Progress: ${inProg}  |  Resolved: ${resolved}  |  $ Impact: $${totalAmt.toLocaleString()}
@@ -9487,7 +9492,7 @@ ${"·".repeat(56)}
 ${filtered.map(i => String(formatMMDDYYYY(i.issue_date)||"").padEnd(13) + String(i.employee||"—").padEnd(19) + String(i.practice_name||"—").padEnd(21) + String(i.type_of_issue||"—").padEnd(18) + (i.status||"—")).join("\n")||"  No issues found."}
 ${"─".repeat(56)}`;
 
-  return { html, plain, subject: "Team EGO — Issue Tracker Report | " + dateLabel };
+  return { html, plain, subject: "Modmed — Issue Tracker Report | " + dateLabel };
 }
 
 function generateAuditEmail(from, to) {
@@ -9544,7 +9549,7 @@ function generateAuditEmail(from, to) {
   const html = buildEmailShell("Audit Tracker Report", "🛡", dateLabel, summaryHTML, tableHTML, total + " record" + (total!==1?"s":""));
 
   const plain = `${"─".repeat(56)}
-TEAM EGO — AUDIT TRACKER REPORT
+MODMED — AUDIT TRACKER REPORT
 ${dateLabel}
 ${"─".repeat(56)}
 Records: ${total}  |  Audits Done: ${totalAudits}  |  Errors: ${totalErrors}  |  Rebuttals: ${rebuttals}
@@ -9555,7 +9560,7 @@ ${"·".repeat(56)}
 ${filtered.map(a => String(formatMMDDYYYY(a.audit_date)||"").padEnd(13) + String(a.employee||"—").padEnd(19) + String(a.practice_name||"—").padEnd(21) + String(a.audits_performed||"—").padEnd(8) + String(a.errors_marked||"0").padEnd(8) + (a.rebuttal||"No")).join("\n")||"  No audit records found."}
 ${"─".repeat(56)}`;
 
-  return { html, plain, subject: "Team EGO — Audit Tracker Report | " + dateLabel };
+  return { html, plain, subject: "Modmed — Audit Tracker Report | " + dateLabel };
 }
 
 function generateGmedEmail(from, to) {
@@ -9643,7 +9648,7 @@ function generateGmedEmail(from, to) {
     total + " item" + (total!==1?"s":""));
 
   const plain = `${"─".repeat(56)}
-TEAM EGO — GMED PRACTICES AGENDA
+MODMED — GMED PRACTICES AGENDA
 ${dateLabel}
 ${"─".repeat(56)}
 Items: ${total}  |  Completed: ${completed}  |  Open Actions: ${openAct}  |  Blocked: ${blocked}
@@ -9667,7 +9672,7 @@ ${"·".repeat(56)}
 }).join("\n\n") || "  No GMED agenda items found."}
 ${"─".repeat(56)}`;
 
-  return { html, plain, subject: "Team EGO — GMED Practices Agenda | " + dateLabel };
+  return { html, plain, subject: "Modmed — GMED Practices Agenda | " + dateLabel };
 }
 
 function generateAgendaEmail(from, to) {
@@ -9720,7 +9725,7 @@ function generateAgendaEmail(from, to) {
   const html = buildEmailShell("CA Agenda Report", "🗓", dateLabel, summaryHTML, tableHTML, total + " meeting" + (total!==1?"s":""));
 
   const plain = `${"─".repeat(56)}
-TEAM EGO — CA AGENDA REPORT
+MODMED — CA AGENDA REPORT
 ${dateLabel}
 ${"─".repeat(56)}
 Total Meetings: ${total}  |  Planned: ${planned}  |  Completed: ${completed}
@@ -9731,7 +9736,7 @@ ${"·".repeat(56)}
 ${filtered.map(a => String(formatMMDDYYYY(a.meeting_date)||"").padEnd(13) + String(a.employee||"—").padEnd(19) + String(a.ca_name||"—").padEnd(16) + String(a.practice_name||"—").padEnd(21) + (a.meeting_status||"—")).join("\n")||"  No agenda records found."}
 ${"─".repeat(56)}`;
 
-  return { html, plain, subject: "Team EGO — CA Agenda Report | " + dateLabel };
+  return { html, plain, subject: "Modmed — CA Agenda Report | " + dateLabel };
 }
 
 function generateAppealsEmail(from, to) {
@@ -9796,7 +9801,7 @@ function generateAppealsEmail(from, to) {
   const html = buildEmailShell("Appeal Tracker Report", "⚖️", dateLabel, summaryHTML, tableHTML, total + " appeal" + (total!==1?"s":""));
 
   const plain = `${"─".repeat(56)}
-TEAM EGO — APPEAL TRACKER REPORT
+MODMED — APPEAL TRACKER REPORT
 ${dateLabel}
 ${"─".repeat(56)}
 Total: ${total}  |  Pending: ${pending}  |  Won: ${won}  |  Lost: ${lost}  |  Amount: $${totalAmt.toLocaleString()}
@@ -9807,7 +9812,7 @@ ${"·".repeat(56)}
 ${filtered.map(a => String(formatMMDDYYYY(a.appeal_date)||"").padEnd(13) + String(a.employee||"—").padEnd(19) + String(a.practice_name||"—").padEnd(21) + String(a.payer||"—").padEnd(14) + String(a.appeal_type||"—").padEnd(14) + (a.status||"—")).join("\n")||"  No appeal records found."}
 ${"─".repeat(56)}`;
 
-  return { html, plain, subject: "Team EGO — Appeal Tracker Report | " + dateLabel };
+  return { html, plain, subject: "Modmed — Appeal Tracker Report | " + dateLabel };
 }
 
 
@@ -9845,14 +9850,14 @@ function generateEmailContent() {
     dateLabel = formatMMDDYYYY(emailDate);
     isToday   = emailDate === todayStr();
     dayName   = new Date(emailDate + "T12:00:00").toLocaleDateString("en-US", { weekday:"long" });
-    subject   = "Team EGO — Daily Utilization Report | " + dayName + ", " + dateLabel;
+    subject   = "Modmed — Daily Utilization Report | " + dayName + ", " + dateLabel;
   } else {
     const from = emailFromDate || firstDayOfMonth();
     const to   = emailToDate   || todayStr();
     dateLabel  = formatMMDDYYYY(from) + " – " + formatMMDDYYYY(to);
     isToday    = false;
     dayName    = "";
-    subject    = "Team EGO — Utilization Report | " + dateLabel;
+    subject    = "Modmed — Utilization Report | " + dateLabel;
   }
 
   // ── Build per-employee stats ───────────────────────
@@ -9917,7 +9922,7 @@ function generateEmailContent() {
 
   <!-- Header -->
   <div style="background:linear-gradient(135deg,#1E3A5F 0%,#1E293B 100%);padding:28px 32px;">
-    <div style="font-size:11px;letter-spacing:2px;color:#94A3B8;text-transform:uppercase;margin-bottom:6px;">Team EGO</div>
+    <div style="font-size:11px;letter-spacing:2px;color:#94A3B8;text-transform:uppercase;margin-bottom:6px;">Modmed</div>
     <div style="font-size:22px;font-weight:800;color:#F8FAFC;margin-bottom:4px;">${isRange ? "Utilization Report" : "Daily Utilization Report"}</div>
     <div style="font-size:13px;color:#94A3B8;">${isRange ? dateLabel : (dayName + ", " + dateLabel + (isToday ? " &nbsp;&#x1F7E2; Today" : ""))}</div>
   </div>
@@ -9969,7 +9974,7 @@ function generateEmailContent() {
 
   <!-- Footer -->
   <div style="padding:18px 32px;background:#F8FAFC;border-top:1px solid #E2E8F0;">
-    <div style="font-size:11px;color:#94A3B8;">Generated by Team EGO Utilization Tracker &nbsp;·&nbsp; ${dateLabel}${isRange && teamData[0] && teamData[0].days ? " &nbsp;·&nbsp; up to " + Math.max(...teamData.map(e=>e.days||0)) + " days" : ""}</div>
+    <div style="font-size:11px;color:#94A3B8;">Generated by Modmed Utilization Tracker &nbsp;·&nbsp; ${dateLabel}${isRange && teamData[0] && teamData[0].days ? " &nbsp;·&nbsp; up to " + Math.max(...teamData.map(e=>e.days||0)) + " days" : ""}</div>
     <div style="font-size:10px;color:#CBD5E1;margin-top:4px;">✅ ≥100% &nbsp; 🟡 60–99% &nbsp; 🔴 &lt;60% &nbsp; ⚪ No entry logged</div>
   </div>
 
@@ -9991,7 +9996,7 @@ function generateEmailContent() {
 
   const plainText =
 `${divider}
-${isRange ? "TEAM EGO — UTILIZATION REPORT" : "TEAM EGO — DAILY UTILIZATION REPORT"}
+${isRange ? "MODMED — UTILIZATION REPORT" : "MODMED — DAILY UTILIZATION REPORT"}
 ${isRange ? dateLabel : (dayName + ", " + dateLabel + (isToday ? "  (Today)" : ""))}
 ${divider}
 
@@ -10010,7 +10015,7 @@ ${thinLine}
 
 Legend: ✅ ≥100%  🟡 60–99%  🔴 <60%  ⚪ No entry
 
-Generated by Team EGO Utilization Tracker
+Generated by Modmed Utilization Tracker
 ${divider}`;
 
   _applyEmailContent(subject, htmlBody, plainText);
@@ -11797,7 +11802,7 @@ function downloadARExcel() {
   // Subtitle row
   addRow([
     cell("", { fill: { patternType: "solid", fgColor: { rgb: C.navyDark } } }),
-    cell("AR Analysis Hub  ·  Insights by Hemanth Maddisetty  ·  Senior Quality Outcome and Improvement Analyst", subtitleStyle),
+    cell("AR Analysis Hub  ·  Insights by Tarak  ·  Senior Quality Outcome and Improvement Analyst", subtitleStyle),
     cell("", subtitleStyle), cell("", subtitleStyle), cell("", subtitleStyle), cell("", subtitleStyle)
   ], 20);
 
@@ -11817,7 +11822,7 @@ function downloadARExcel() {
   addRow([
     cell("", { fill: { patternType: "solid", fgColor: { rgb: C.navyMid } } }),
     cell(tool.label, metaValStyle),
-    cell("Hemanth Maddisetty", metaValStyle),
+    cell("Tarak", metaValStyle),
     cell(dateStr, metaValStyle),
     cell(timeStr, metaValStyle),
     cell("✔  Complete", metaStatusStyle)
@@ -11988,7 +11993,7 @@ function downloadARExcel() {
   addRow(Array(NCOLS).fill(cell("", { fill: { patternType: "solid", fgColor: { rgb: C.slate200 } } })), 2);
   addRow([
     cell("", footerLeftStyle),
-    cell("AR Analysis Hub  ·  Insights by Hemanth Maddisetty", footerLeftStyle),
+    cell("AR Analysis Hub  ·  Insights by Tarak", footerLeftStyle),
     cell("", footerLeftStyle),
     cell("CONFIDENTIAL — FOR INTERNAL USE ONLY", footerConfStyle),
     cell("", footerRightStyle),
@@ -12296,7 +12301,7 @@ function downloadARExcel() {
     }
   }
 
-  const fname = "TeamEGO_AR_Report_" + arState.activeTool + "_" + now.getFullYear() + (now.getMonth()+1).toString().padStart(2,"0") + now.getDate().toString().padStart(2,"0") + ".xlsx";
+  const fname = "Modmed_AR_Report_" + arState.activeTool + "_" + now.getFullYear() + (now.getMonth()+1).toString().padStart(2,"0") + now.getDate().toString().padStart(2,"0") + ".xlsx";
   XL.writeFile(wb, fname);
   const drillCount = wb.SheetNames.filter(n => n !== "AR Analysis Report" && n !== "Drill-Down Index").length;
   notify("✅ Excel downloaded" + (drillCount > 0 ? " · " + drillCount + " drill-down sheet(s) — click sheet tabs to navigate!" : ""));
@@ -12367,14 +12372,14 @@ td strong{color:#0F172A;}
 <body>
 <div class="page">
   <div class="header">
-    <div class="hbrand">Team EGO · AR Analysis Hub</div>
+    <div class="hbrand">Modmed · AR Analysis Hub</div>
     <div class="htitle">${tool.icon} ${tool.label}</div>
     <div class="hmeta">Generated on ${dateStr} at ${timeStr}</div>
-    <div class="hbadge">Insights by Hemanth Maddisetty · Senior Quality Outcome and Improvement Analyst</div>
+    <div class="hbadge">Insights by Tarak · Senior Quality Outcome and Improvement Analyst</div>
   </div>
   <div class="meta-row">
     <div class="meta-item"><span class="meta-lbl">Report Type</span><span class="meta-val">${tool.label}</span></div>
-    <div class="meta-item"><span class="meta-lbl">Generated By</span><span class="meta-val">Team EGO</span></div>
+    <div class="meta-item"><span class="meta-lbl">Generated By</span><span class="meta-val">Modmed</span></div>
     <div class="meta-item"><span class="meta-lbl">Date</span><span class="meta-val">${dateStr}</span></div>
     <div class="meta-item"><span class="meta-lbl">Time</span><span class="meta-val">${timeStr}</span></div>
     <div class="meta-item"><span class="meta-lbl">Status</span><span class="meta-val" style="color:#10B981;">✓ Complete</span></div>
@@ -12390,7 +12395,7 @@ td strong{color:#0F172A;}
     </div>
   </div>
   <div class="footer">
-    <div class="footer-l">Team EGO Utilization Tracker<span class="confidential">Confidential</span></div>
+    <div class="footer-l">Modmed Utilization Tracker<span class="confidential">Confidential</span></div>
     <div class="footer-r">${tool.label} · ${dateStr}</div>
   </div>
 </div>
@@ -12401,7 +12406,7 @@ td strong{color:#0F172A;}
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement("a");
   a.href     = url;
-  a.download = "TeamEGO_AR_Report_" + arState.activeTool + "_" + now.getFullYear() + (now.getMonth()+1).toString().padStart(2,"0") + now.getDate().toString().padStart(2,"0") + ".html";
+  a.download = "Modmed_AR_Report_" + arState.activeTool + "_" + now.getFullYear() + (now.getMonth()+1).toString().padStart(2,"0") + now.getDate().toString().padStart(2,"0") + ".html";
   a.click();
   URL.revokeObjectURL(url);
   notify("✅ Report downloaded");
@@ -13042,7 +13047,7 @@ function runEvbvDownload() {
     ]);
 
   const csv = [
-    "Team EGO — EB & Auth QA Report ("+label+")",
+    "Modmed — EB & Auth QA Report ("+label+")",
     "",
     "=== SUMMARY ===",
     "Total Audits,"+total,
@@ -13054,7 +13059,7 @@ function runEvbvDownload() {
     [hdr,...rows].map(r => r.map(csvSafe).join(",")).join(NL)
   ].join(NL);
 
-  download(csv, "TeamEGO_EB_Auth_QA_"+label+".csv");
+  download(csv, "Modmed_EB_Auth_QA_"+label+".csv");
   notify("EB & Auth QA report downloaded");
 }
 
@@ -13414,7 +13419,7 @@ function runEvbvDownloadXLSX() {
   XL.utils.book_append_sheet(wb, ws2, "Summary");
 
   // ── Download ──────────────────────────────────
-  const fname = "TeamEGO_EB_Auth_QA_"+(empF!=="all"?empF+"_":"")+(from&&to?from+"_to_"+to:"all")+".xlsx";
+  const fname = "Modmed_EB_Auth_QA_"+(empF!=="all"?empF+"_":"")+(from&&to?from+"_to_"+to:"all")+".xlsx";
   XL.writeFile(wb, fname);
   notify("✅ EB & Auth QA Excel report downloaded");
 }
@@ -13684,7 +13689,7 @@ async function savePA() {
 
   const url  = SB_URL+"/rest/v1/practice_audits"+(pAuditEditId?"?id=eq."+pAuditEditId:"");
   const meth = pAuditEditId?"PATCH":"POST";
-  const resp = await fetch(url, { method:meth, headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=representation"}, body:JSON.stringify(payload) });
+  const resp = await fetch(url, { method:meth, headers:sbHeaders({"Content-Type":"application/json","Prefer":"return=representation"}), body:JSON.stringify(payload) });
   if(!resp.ok){ const e=await resp.json(); return notify(e.message||"Save failed","err"); }
 
   notify(pAuditEditId?"✅ Record updated":"✅ Record saved");
@@ -13709,7 +13714,7 @@ function editPA(id) {
 
 async function deletePA(id) {
   if(!confirm("Delete this practice audit record?")) return;
-  const resp = await fetch(SB_URL+"/rest/v1/practice_audits?id=eq."+id, { method:"DELETE", headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY} });
+  const resp = await fetch(SB_URL+"/rest/v1/practice_audits?id=eq."+id, { method:"DELETE", headers:sbHeaders() });
   if(!resp.ok) return notify("Delete failed","err");
   notify("🗑 Record deleted");
   await loadAll(); renderAll();
@@ -13940,7 +13945,7 @@ function downloadPAuditExcel(from, to) {
   ws2["!cols"] = [{wch:30},{wch:12},{wch:16},{wch:12}];
   XL.utils.book_append_sheet(wb, ws2, "Summary & Trends");
 
-  const fname = "TeamEGO_PracticeAudit_"+from+"_to_"+to+".xlsx";
+  const fname = "Modmed_PracticeAudit_"+from+"_to_"+to+".xlsx";
   XL.writeFile(wb, fname);
   notify("✅ Practice Audit Excel downloaded");
 }
@@ -13962,7 +13967,7 @@ function dataFingerprint() {
 let lastFingerprint = "";
 
 // ── AUTH ────────────────────────────────────────────
-const SESSION_KEY = "teamego_session";
+const SESSION_KEY = "modmed_session";
 
 function getSession() {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch(e) { return null; }
@@ -13999,7 +14004,7 @@ function showLogin() {
 }
 
 function logoutUser() {
-  if(!confirm("Sign out of Team EGO?")) return;
+  if(!confirm("Sign out of Modmed?")) return;
   const session = getSession();
   if(session) logAuditEvent("LOGOUT", session.username);
   clearTimeout(inactivityTimer);
@@ -14497,7 +14502,7 @@ async function deleteTodo(id) {
 // ── ONE-TIME MIGRATION from the old localStorage store ────────────────────
 function legacyTodoKey() {
   const s = getSession();
-  return s ? "ego_todos_" + s.username : "ego_todos_guest";
+  return s ? "modmed_todos_" + s.username : "modmed_todos_guest";
 }
 function legacyTodos() {
   try { return JSON.parse(localStorage.getItem(legacyTodoKey()) || "[]"); } catch(e) { return []; }
@@ -14794,7 +14799,7 @@ function buildGoalsView() {
 }
 
 async function initGoals() {
-  // Load employees (with ids) — TeamEGO's existing `employees` array is name-only
+  // Load employees (with ids) — Modmed's existing `employees` array is name-only
   try {
     const rows = await sbGet("employees", "select=id,name&order=name");
     const sel = document.getElementById("g-emp");
@@ -15074,7 +15079,7 @@ async function deleteGoalsDaily(date) {
   try {
     const r = await fetch(SB_URL+"/rest/v1/goal_daily_inputs?employee_id=eq."+goalsState.currentEmpId+"&entry_date=eq."+date, {
       method: "DELETE",
-      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Prefer": "return=minimal" },
+      headers: sbHeaders({ "Prefer": "return=minimal" }),
     });
     if(!r.ok){ const e = await r.json().catch(()=>({})); throw new Error(e.message || r.statusText); }
     notify("Entry for " + date + " deleted", "ok");
@@ -15121,11 +15126,10 @@ async function saveGoalsDaily() {
     // Upsert via POST with Prefer: resolution=merge-duplicates
     const r = await fetch(SB_URL+"/rest/v1/goal_daily_inputs?on_conflict=employee_id,entry_date", {
       method: "POST",
-      headers: {
-        "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
+      headers: sbHeaders({
         "Content-Type": "application/json",
         "Prefer": "return=representation,resolution=merge-duplicates",
-      },
+      }),
       body: JSON.stringify(payload),
     });
     if(!r.ok){ const e = await r.json(); throw new Error(e.message || r.statusText); }
@@ -15156,11 +15160,10 @@ async function saveGoalsMonthly() {
   try {
     const r = await fetch(SB_URL+"/rest/v1/goal_monthly_inputs?on_conflict=employee_id,goal_year,goal_month", {
       method: "POST",
-      headers: {
-        "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
+      headers: sbHeaders({
         "Content-Type": "application/json",
         "Prefer": "return=representation,resolution=merge-duplicates",
-      },
+      }),
       body: JSON.stringify(payload),
     });
     if(!r.ok){ const e = await r.json(); throw new Error(e.message || r.statusText); }
@@ -15177,7 +15180,7 @@ async function deleteGoalsMonthly() {
   try {
     const r = await fetch(SB_URL+"/rest/v1/goal_monthly_inputs?employee_id=eq."+goalsState.currentEmpId+"&goal_year=eq."+goalsState.year+"&goal_month=eq."+goalsState.month, {
       method: "DELETE",
-      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Prefer": "return=minimal" },
+      headers: sbHeaders({ "Prefer": "return=minimal" }),
     });
     if(!r.ok){ const e = await r.json().catch(()=>({})); throw new Error(e.message || r.statusText); }
     // Clear the form fields

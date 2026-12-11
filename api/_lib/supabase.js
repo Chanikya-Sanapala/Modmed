@@ -13,13 +13,14 @@ async function sbSelect(table, queryString = "") {
     throw new Error("Missing SUPABASE_URL or SUPABASE_KEY/SUPABASE_SERVICE_ROLE_KEY in .env");
   }
   const target = `${url}/rest/v1/${table}${queryString ? `?${queryString}` : ""}`;
-  const resp = await fetch(target, {
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      Accept: "application/json",
-    },
-  });
+  const headers = {
+    apikey: key,
+    Accept: "application/json",
+  };
+  if (key.startsWith("eyJ")) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  const resp = await fetch(target, { headers });
   if (!resp.ok) {
     const errText = await resp.text();
     throw new Error(`Supabase ${table} error (${resp.status}): ${errText.slice(0, 200)}`);

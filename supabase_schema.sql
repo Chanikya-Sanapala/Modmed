@@ -1,4 +1,6 @@
--- Team EGO Utilization Tracker — Complete Supabase Schema
+
+
+-- Modmed Utilization Tracker — Complete Supabase Schema
 -- Run in your Supabase SQL Editor if setting up a fresh Supabase project.
 
 create table if not exists employees (
@@ -298,3 +300,33 @@ create table if not exists audit_log (
   timestamp timestamptz default now()
 );
 
+
+-- Grants & RLS setup so client REST calls using the publishable/anon key work out of the box
+grant usage on schema public to anon, authenticated;
+grant all on all tables in schema public to anon, authenticated;
+grant all on all sequences in schema public to anon, authenticated;
+
+alter table employees disable row level security;
+alter table entries disable row level security;
+alter table issues disable row level security;
+alter table audit_tracker disable row level security;
+alter table ca_agenda disable row level security;
+alter table gmed_agenda disable row level security;
+alter table gmed_scorecards disable row level security;
+alter table appeals disable row level security;
+alter table evbv_records disable row level security;
+alter table practice_audits disable row level security;
+alter table capa_records disable row level security;
+alter table kpi_metrics disable row level security;
+alter table todos disable row level security;
+alter table goal_daily_inputs disable row level security;
+alter table goal_monthly_inputs disable row level security;
+alter table audit_log disable row level security;
+
+-- Reset all workspace data and keep only Tarak as the team member
+truncate table entries, issues, audit_tracker, ca_agenda, gmed_agenda, gmed_scorecards,
+  appeals, evbv_records, practice_audits, capa_records, kpi_metrics, todos,
+  goal_daily_inputs, goal_monthly_inputs, audit_log restart identity cascade;
+delete from employees where lower(name) <> 'tarak';
+insert into employees (name) values ('Tarak') on conflict (name) do nothing;
+notify pgrst, 'reload schema';

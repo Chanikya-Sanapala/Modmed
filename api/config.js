@@ -1,9 +1,12 @@
 const { loadEnv } = require("./_lib/env");
 const { sendJson } = require("./_lib/http");
 
-function isServiceRoleJwt(token) {
+function isPrivateServerKey(token) {
+  const val = String(token || "").trim();
+  if (!val) return false;
+  if (val.startsWith("sb_secret_")) return true;
   try {
-    const parts = String(token || "").split(".");
+    const parts = val.split(".");
     if (parts.length !== 3) return false;
     const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
     return payload && payload.role === "service_role";
@@ -22,7 +25,7 @@ module.exports = async function handler(req, res) {
   const supabaseUrl = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
   const explicitAnon = (process.env.SUPABASE_ANON_KEY || "").trim();
   const fallbackKey = (process.env.SUPABASE_KEY || "").trim();
-  const supabaseAnonKey = explicitAnon || (isServiceRoleJwt(fallbackKey) ? "" : fallbackKey);
+  const supabaseAnonKey = explicitAnon || (isPrivateServerKey(fallbackKey) ? "" : fallbackKey);
 
   return sendJson(res, 200, {
     supabaseUrl,
